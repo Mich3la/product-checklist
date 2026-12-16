@@ -97,20 +97,22 @@ label input,label select,label textarea{font-size:16px;min-height:44px;border:1.
 body.store .sub{display:none}
 body.store header{padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:12px}body.store h1{font-size:30px}
 .rows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
-.it{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-top:1px solid var(--line)}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:start;padding:10px;border-top:1px solid var(--line)}
 .it:first-child{border-top:0}
-.it .th{flex:none;width:56px;height:70px;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font:800 22px Archivo,sans-serif;color:var(--pinkd)}
+.it .th{grid-row:span 2;width:56px;height:70px;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font:800 22px Archivo,sans-serif;color:var(--pinkd)}
 .it .th img{width:100%;height:100%;object-fit:cover;display:block}
 .it .tx{flex:1;line-height:1.25}
 .it .tx p{margin:0;font-size:13px;color:var(--pinkd);font-weight:600}
 .it .tx h3{margin:1px 0 0;font-size:16px}
 .it .tx .st{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#1d0f1a}
-.it .bt{flex:none;display:flex;gap:6px}
-.it .bt button{width:62px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:12px;font-weight:700;line-height:1.1;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.it .bt button svg{width:20px;height:20px}
+.it .bt{display:flex;gap:6px}
+.it .bt button{flex:1 1 0;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:13px;font-weight:700;line-height:1.1;padding:0 4px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.it .bt button svg{flex:none;width:18px;height:18px}
+.it .bt button[data-a=removed]{color:var(--mut)}
 .it .bt button[data-a=bought][aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#1d0f1a}
 .it .bt button[data-a=notfound][aria-pressed=true]{background:var(--peach);border-color:var(--peach);color:#1d0f1a}
-.it .bt button[data-a=back]{width:auto;padding:0 12px;background:var(--soft);color:var(--pinkd)}
+.it .bt button[data-a=back]{background:var(--soft);color:var(--pinkd)}
+.it.s-removed .th img{filter:grayscale(1);opacity:.6}
 .it.s-bought .tx h3{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.6}
 #zoom form{padding:0}
 #zoom img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}
@@ -250,13 +252,14 @@ function render(){
     `<p class="note">Photos on a white background come from <a href="https://world.openbeautyfacts.org">Open Beauty Facts</a> (CC BY-SA). The others are cut from your screen recording. Tap any photo to replace it with your own. Products marked “name not confirmed” had labels that were hard to read.</p>`;
 }
 const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const IQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>';
 function row(p){
   const s=st(p.id),own=state[p.id]&&state[p.id].img,src=imgSrc(own||p.img);
   const th=src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc((p.brand||"?")[0]);
   const tag=s==="bought"?`<span class="st" style="background:var(--lime)">Bought</span>`:s==="notfound"?`<span class="st" style="background:var(--peach)">Not found</span>`:"";
   const bt=s==="removed"?`<button data-a="back">Put back</button>`:
-    `<button data-a="bought" aria-pressed="${s==="bought"}" aria-label="Bought: ${esc(p.name)}">${ICK}Bought</button><button data-a="notfound" aria-pressed="${s==="notfound"}" aria-label="Not found: ${esc(p.name)}">${IQ}Not found</button>`;
+    `<button data-a="bought" aria-pressed="${s==="bought"}" aria-label="Bought: ${esc(p.name)}">${ICK}Bought</button><button data-a="notfound" aria-pressed="${s==="notfound"}" aria-label="Not found: ${esc(p.name)}">${IQ}Not found</button><button data-a="removed" aria-label="Remove: ${esc(p.name)}">${IX}Remove</button>`;
   return `<div class="it s-${s||"todo"}" data-id="${esc(p.id)}"><button class="th" data-a="zoom" aria-label="See photo of ${esc(p.name)}">${th}</button><div class="tx"><p>${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${tag}</div><div class="bt">${bt}</div></div>`;
 }
 function card(p){
