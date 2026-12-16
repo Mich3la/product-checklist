@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Product checklist</title>
+<meta name="theme-color" content="#ff3d8b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Checklist">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#150a12);--ink:light-dark(#1d0f1a,#fbeef5);--mut:light-dark(#6e5a66,#c3a9b8);
+--card:light-dark(#fff,#21121c);--line:light-dark(#f0dbe6,#3a2232);
+--pink:#ff3d8b;--pinkd:light-dark(#e0186b,#ff6aa6);--lime:#c6f135;--peach:#ffb38a;--soft:light-dark(#fff0f6,#2a1622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
+.pad{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+header{background:var(--pink);color:#1d0f1a;padding-top:max(22px,env(safe-area-inset-top,0px));padding-bottom:18px}
+h1{font:800 clamp(32px,6vw,48px)/1.05 Archivo,system-ui,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{margin:0 0 16px;font-size:16px;max-width:60ch}
+.prog{display:flex;height:14px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.45)}
+.prog i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14px;font-weight:600}
+.legend b{font:800 20px Archivo,sans-serif;margin-right:4px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #1d0f1a}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:10px;padding-bottom:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabs span{opacity:.65;margin-left:4px;font-weight:500}
+.row{display:flex;gap:6px;margin-top:8px;align-items:center}
+.row input[type=search]{flex:1 1 0;width:0;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card)}
+.seg{display:flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:41px;padding:0 10px;border:0;background:var(--card);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--soft);color:var(--pinkd)}
+.add{flex:none;min-height:44px;padding:0 14px;border-radius:12px;border:0;background:var(--pink);color:#1d0f1a;font-weight:700}
+main{padding-top:8px;padding-bottom:80px;max-width:1240px;margin:0 auto}
+section h2{font:700 22px/1.1 Archivo,sans-serif;margin:26px 0 12px;display:flex;align-items:baseline;gap:8px}
+section h2 small{font:500 14px Inter,sans-serif;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:14px}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ph{position:relative;display:block;width:100%;aspect-ratio:4/5;border:0;padding:0;background:var(--soft);overflow:hidden}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .none{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:10px;color:var(--mut);font-size:14px}
+.ph .none b{display:block;font:800 30px Archivo,sans-serif;color:var(--pinkd)}
+.tag{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:700;color:#1d0f1a}
+.t-bought{background:var(--lime)}.t-notfound{background:var(--peach)}
+.cam{position:absolute;right:8px;bottom:8px;padding:3px 9px;border-radius:99px;background:rgba(29,15,26,.7);color:#fff;font-size:13px}
+.bd{padding:10px 12px 4px;flex:1}
+.br{margin:0;font-size:13px;color:var(--pinkd);font-weight:600}
+h3{margin:2px 0 4px;font:700 16px/1.25 Archivo,sans-serif}
+.ds{margin:0 0 6px;font-size:14px;line-height:1.4;color:var(--mut)}
+.seen{margin:0 0 4px;font-size:13px;color:var(--mut)}
+.seen b{color:var(--ink)}
+.unsure{margin:0 0 4px;font-size:13px;color:var(--pinkd)}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px}
+.acts.one{grid-template-columns:1fr}
+.acts button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:13px;font-weight:600;padding:0 2px;line-height:1.1}
+.acts button[data-a=bought][aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#1d0f1a}
+.acts button[data-a=notfound][aria-pressed=true]{background:var(--peach);border-color:var(--peach);color:#1d0f1a}
+.acts button[data-a=removed]{color:var(--mut)}
+.acts button[data-a=back]{background:var(--soft);color:var(--pinkd)}
+.card.s-removed .ph img{filter:grayscale(1);opacity:.6}
+.empty{padding:48px 0;text-align:center;color:var(--mut)}
+.empty b{display:block;font:800 26px Archivo,sans-serif;color:var(--ink);margin-bottom:6px}
+.toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;font-size:15px;max-width:calc(100% - 32px);z-index:20}
+.toast[hidden]{display:none}
+.toast span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.toast button{flex:none;min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--pink);color:#1d0f1a;font-weight:700}
+.note{font-size:13px;color:var(--mut);margin:28px 0 0}.note a{color:var(--pinkd)}
+dialog{border:0;border-radius:20px;padding:0;width:min(520px,calc(100% - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(29,15,26,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font:800 26px Archivo,sans-serif}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label input,label select,label textarea{font-size:16px;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-weight:400}
+.dbtn{display:flex;gap:8px;justify-content:flex-end}
+.dbtn button{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:600}
+.dbtn button[type=submit]{background:var(--pink);border-color:var(--pink);color:#1d0f1a}
+.sync{font-size:13px;margin:8px 0 0;opacity:.85}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.mode{flex:none;display:flex;border:2px solid #1d0f1a;border-radius:12px;overflow:hidden;margin-top:4px}
+.mode button{min-height:40px;padding:0 12px;border:0;background:transparent;color:#1d0f1a;font-weight:700;font-size:15px}
+.mode button[aria-pressed=true]{background:#1d0f1a;color:var(--pink)}
+body.store .sub{display:none}
+body.store header{padding-top:max(14px,env(safe-area-inset-top,0px));padding-bottom:12px}body.store h1{font-size:30px}
+.rows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}
+.it{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 8px;border-top:1px solid var(--line)}
+.it:first-child{border-top:0}
+.it .th{flex:none;width:56px;height:70px;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--soft);display:grid;place-items:center;font:800 22px Archivo,sans-serif;color:var(--pinkd)}
+.it .th img{width:100%;height:100%;object-fit:cover;display:block}
+.it .tx{flex:1;line-height:1.25}
+.it .tx p{margin:0;font-size:13px;color:var(--pinkd);font-weight:600}
+.it .tx h3{margin:1px 0 0;font-size:16px}
+.it .tx .st{display:inline-block;margin-top:3px;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#1d0f1a}
+.it .bt{flex:none;display:flex;gap:6px}
+.it .bt button{width:62px;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-size:12px;font-weight:700;line-height:1.1;padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.it .bt button svg{width:20px;height:20px}
+.it .bt button[data-a=bought][aria-pressed=true]{background:var(--lime);border-color:var(--lime);color:#1d0f1a}
+.it .bt button[data-a=notfound][aria-pressed=true]{background:var(--peach);border-color:var(--peach);color:#1d0f1a}
+.it .bt button[data-a=back]{width:auto;padding:0 12px;background:var(--soft);color:var(--pinkd)}
+.it.s-bought .tx h3{text-decoration:line-through;text-decoration-thickness:1.5px;opacity:.6}
+#zoom form{padding:0}
+#zoom img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--soft)}
+#zoom .zb{padding:14px 18px 18px;display:grid;gap:6px}
+#zoom .zb h2{font-size:22px;line-height:1.2}
+#zoom .zb p{margin:0;font-size:15px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.card{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header class="pad">
+  <div class="top"><h1>Product checklist</h1>
+    <div class="mode" role="group" aria-label="View"><button id="v-list" aria-pressed="false">List</button><button id="v-cards" aria-pressed="true">Cards</button></div></div>
+  <p class="sub">The products from your saved posts. Mark each one <b>Bought</b>, <b>Not found</b> (you still want it but no store had it) or <b>Remove</b> (you don't want it).</p>
+  <div class="prog" id="prog" aria-hidden="true"></div>
+  <div class="legend" id="legend"></div>
+  <p class="sync" id="sync">Loading your ticks…</p>
+</header>
+<div class="bar pad">
+  <div class="tabs" id="tabs" role="toolbar" aria-label="Show"></div>
+  <div class="row">
+    <input type="search" id="q" placeholder="Search" aria-label="Search">
+    <div class="seg" role="group" aria-label="Group by">
+      <button id="g-cat" aria-pressed="true">Category</button>
+      <button id="g-brand" aria-pressed="false">Brand</button>
+    </div>
+    <button class="add" id="addBtn">+ Add</button>
+  </div>
+</div>
+<main class="pad" id="list"></main>
+<input type="file" id="file" accept="image/*" hidden>
+<div class="toast" id="toast" hidden><span id="tmsg"></span><button id="undo">Undo</button></div>
+<dialog id="dlg">
+  <form id="addForm" method="dialog">
+    <h2>Add a product</h2>
+    <label>Name<input id="f-name" required maxlength="80" autocomplete="off"></label>
+    <label>Brand<input id="f-brand" required maxlength="40" list="brands" autocomplete="off"></label>
+    <label>Category<select id="f-cat"></select></label>
+    <label>Short description<textarea id="f-desc" rows="2" maxlength="200"></textarea></label>
+    <label>Photo (optional)<input type="file" id="f-photo" accept="image/*"></label>
+    <div class="dbtn"><button type="button" id="f-cancel">Cancel</button><button type="submit">Add product</button></div>
+  </form>
+</dialog>
+<dialog id="zoom"><form method="dialog"><img id="z-img" alt=""><div class="zb"><p id="z-br" style="color:var(--pinkd);font-weight:600"></p><h2 id="z-nm"></h2><p id="z-ds"></p><div class="dbtn"><button type="submit">Close</button></div></div></form></dialog>
+<datalist id="brands"></datalist>
+<script>
+{
+const CATS=["Shampoo","Conditioner","Masks & treatments","Leave-in & creams","Oils & serums","Heat protection","Styling & dry shampoo","Scalp & growth","Skincare"];
+const LP="L'Oréal Paris";
+// [id, brand, name, category index, description, seen by, name uncertain]
+const P=[
+["elvive-glycolic-cond",LP,"Elvive Glycolic Gloss conditioner",1,"Smooths the hair surface for shine.","seddie.s, isabellakatee"],
+["elvive-hydra-cond",LP,"Elvive Hydra Hyaluronic conditioner",1,"Moisture-locking conditioner for dehydrated hair.","isabellakatee"],
+["elvive-oil-cond",LP,"Elvive Extraordinary Oil conditioner",1,"Nourishing conditioner with marula and camellia oils, for dry hair.","isabellakatee"],
+["elvive-fullresist-cond",LP,"Elvive Full Resist conditioner",1,"Aminexil + biotin, against breakage.","sofiasevillla"],
+["kerastase-gloss-absolu","Kérastase","Gloss Absolu glaze conditioner",1,"Rich, glossing conditioner.","isabellakatee"],
+["kerastase-resistance","Kérastase","Résistance Ciment Anti-Usure",1,"Strengthening conditioner for damaged hair.","isabellakatee"],
+["pureology-hydrate","Pureology","Hydrate conditioner",1,"Vegan conditioner for dry, colour-treated hair.","isabellakatee"],
+["redken-all-soft","Redken","All Soft conditioner",1,"Softening conditioner for dry, brittle hair.","isabellakatee"],
+["redken-acidic-bonding","Redken","Acidic Bonding Concentrate conditioner",1,"Bond-repair conditioner for damaged hair.","isabellakatee"],
+["k18-damage-shield","K18","Damage Shield conditioner",1,"Protective conditioner for damaged hair.","isabellakatee"],
+["aveeno-oat","Aveeno","Oat Milk Blend conditioner",1,"Gentle conditioner with oat. Her pick against frizz.","natalieoneill"],
+["fructis-papaya-mask","Garnier","Fructis Papaya Hair Food mask",2,"Repairing mask for damaged hair.","seddie.s"],
+["pantene-rescue-mask","Pantene","Miracle Rescue mask",2,"Deep-repair mask (jar).","abbeyyung"],
+["elseve-glycolic-gloss",LP,"Elvive Glycolic Gloss treatment",2,"Quick shine treatment from the Glycolic Gloss range.","seddie.s"],
+["everpure-bond-preshampoo",LP,"EverPure Bond Repair pre-shampoo",2,"Bond-repair treatment you use before shampoo.","abbeyyung"],
+["olaplex-3","Olaplex","Nº3 Plus",2,"Bond-repair treatment before shampoo.","sofiasevillla"],
+["k18-mask","K18","Leave-in molecular repair mask",2,"Leave-in repair treatment.","sofiasevillla"],
+["pantene-gold-egg","Pantene","Gold egg treatment",2,"Gold egg-shaped Pantene treatment.","abbeyyung",1],
+["elvive-no-haircut",LP,"Elvive Dream Long No Haircut leave-in cream",3,"Leave-in cream for long, damaged lengths.","seddie.s"],
+["dream-long-piega",LP,"Elvive Dream Long Piega da Sogno",3,"Wax + dimethicone cream that protects from heat and frizz when blow-drying. Can weigh down fine hair.","lacosmeticante"],
+["revlon-uniq-one","Revlon Professional","Uniq One all-in-one treatment",3,"Detangles, softens, controls frizz, adds shine and protects from heat. Light.","micheladimaio"],
+["elvive-hydra-2pct",LP,"Elvive Hydra Hyaluronic 2% leave-in serum",3,"For dehydrated hair: softer and more elastic, with less frizz.","micheladimaio"],
+["vitalcare-argan","Vitalcare","Argan spray conditioner (no-rinse)",3,"Very light spray conditioner that detangles strongly.","micheladimaio"],
+["ogx-bond-protein","OGX","Bond Protein Repair spray",3,"Red protein-repair leave-in spray.","abbeyyung",1],
+["pantene-rescue-spray","Pantene","Miracle Rescue 10-in-1 spray",3,"Multitasking leave-in spray.","abbeyyung"],
+["elvive-ricci-cream",LP,"Elvive curl cream (red bottle)",3,"No-rinse cream that shapes curls and waves.","skinbymarss",1],
+["ultradolce-cream","Garnier","Ultra Dolce shaping cream (honey)",3,"Yellow Ultra Dolce shaping cream.","skinbymarss",1],
+["fructis-green-cream","Garnier","Fructis shaping cream (green)",3,"Green Fructis shaping cream.","skinbymarss",1],
+["elvive-olio",LP,"Elvive Olio Straordinario (Extraordinary Oil)",4,"Light mix of silicones and plant oils. Use one pump on the lengths after blow-drying, for shine.","lacosmeticante, seddie.s, skinbymarss, micheladimaio"],
+["ultradolce-ravviva-onde","Garnier","Ultra Dolce Elisir Ravviva Onde",4,"Pre-shampoo oil for very dry or wavy hair. Leave on 5–10 min. Very soft results, less frizz.","skinbymarss, lacosmeticante"],
+["ultradolce-elisir-miele","Garnier","Ultra Dolce Siero Elisir di Miele",4,"Leave-in honey serum for very dry hair. Use before blow-drying: it also protects from heat and detangles.","lacosmeticante"],
+["fructis-lisci-impeccabili","Garnier","Fructis Lisci Impeccabili serum",4,"Silane film that resists humidity. For people who usually use a straightener.","lacosmeticante"],
+["fructis-lisci-diamante","Garnier","Fructis Lisci Diamante spray",4,"Shine and anti-frizz spray. Worth more than its price.","micheladimaio"],
+["ogx-coconut-oil","OGX","Coconut Miracle Oil",4,"Penetrating coconut hair oil.","abbeyyung"],
+["elvive-230-heat",LP,"Elvive Dream Long 230° heat-protect spray",5,"Protects up to 230°C and against humidity. Leaves hair softer.","seddie.s, micheladimaio"],
+["elvive-lisci-da-sogno",LP,"Elvive Lisci da Sogno serum",5,"Smoothing serum with cocoa butter. Heat protection up to 230°C, anti-frizz.","skinbymarss"],
+["syoss-keratin","Syoss","Keratin heat-protect spray",5,"Very light, detangling, not sticky. Protects up to 230°C and can go on dry hair before the straightener. About €4.","lacosmeticante, skinbymarss"],
+["vitalcare-crespo","Vitalcare","Crespo anti-humidity hairspray",6,"Gas-free hairspray that doesn't stiffen. Coats hair against humidity.","lacosmeticante"],
+["tecniart","L'Oréal Professionnel","Tecni.Art Flex Pli spray",6,"Heat-activated polymers that hold the shape of your waves.","skinbymarss"],
+["elvive-dry-shampoo",LP,"Elvive Dream Lengths Air Volume dry shampoo",6,"Compressed dry shampoo with no white residue.","seddie.s"],
+["elvive-hyaluron-scalp",LP,"Elvive Hyaluron Pure scalp serum",7,"Salicylic-acid scalp exfoliant that keeps roots clean longer.","skinbymarss, sofiasevillla"],
+["elvive-growth-booster",LP,"Elvive Growth Booster (Aminexil)",7,"Patented Aminexil serum for temporary hair loss, about €10.","skinbymarss, seddie.s, sofiasevillla"],
+["redken-grow-full","Redken","Acidic Grow Full serum",7,"Scalp spray for fuller-looking hair.","sofiasevillla"],
+["kerastase-genesis","Kérastase","Genesis anti-hair-fall serum",7,"Red-dropper scalp serum.","sofiasevillla",1],
+["champo-serum","Champo","Hair growth serum",7,"Amber-dropper scalp serum.","sofiasevillla",1],
+["follicle-serum","Unknown brand","Follicle-boost hair density serum",7,"Dark green dropper bottle.","sofiasevillla",1],
+];
+const NOIMG=new Set(["aveeno-oat"]);
+const base=P.map(p=>({id:p[0],brand:p[1],name:p[2],cat:CATS[p[3]],desc:p[4],seen:p[5],unsure:!!p[6],img:NOIMG.has(p[0])?"":"img/"+p[0]+".jpg"}));
+
+const LS_S="pc-state-v1",LS_C="pc-custom-v1";
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k)||"{}")}catch(e){return {}}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let state=lsGet(LS_S);   // id -> {s, img, at}
+let custom=lsGet(LS_C);  // id -> {brand,name,cat,desc,img,at}
+let db=null,uid=null,assets=null,photoFor=null,lastUndo=null;
+let tab="todo",group="cat",q="",view="cards";
+try{const v=localStorage.getItem("pc-view");if(v==="list"||v==="cards")view=v;else if(matchMedia("(max-width:600px)").matches)view="list"}catch(e){}
+
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const imgSrc=v=>{if(!v)return "";if(/^img\/[\w-]+\.jpg$/.test(v))return v+"?v=2";if(/^data:image\/(jpeg|png|webp);base64,/.test(v))return v;if(/^[\w-]+$/.test(v))return "/_blob/"+v;return ""};
+const all=()=>base.concat(Object.entries(custom).map(([id,c])=>({id,brand:c.brand||"",name:c.name||"",cat:CATS.includes(c.cat)?c.cat:"Skincare",desc:c.desc||"",seen:"added by you",unsure:false,img:c.img||"",custom:true})));
+const st=id=>(state[id]&&state[id].s)||"";
+const TABS=[["todo","To buy",""],["notfound","Not found","notfound"],["bought","Bought","bought"],["removed","Removed","removed"],["all","All",null]];
+const inTab=(p,t)=>t==="all"?st(p.id)!=="removed":st(p.id)===(TABS.find(x=>x[0]===t)[2]);
+
+function render(){
+  const items=all();
+  const n=k=>items.filter(p=>inTab(p,k)).length;
+  const kept=items.length-n("removed"),b=n("bought"),nf=n("notfound"),td=n("todo");
+  document.getElementById("prog").innerHTML=kept?[[b,"var(--lime)"],[nf,"var(--peach)"],[td,"#fff"]].map(([v,c])=>`<i style="width:${v/kept*100}%;background:${c}"></i>`).join(""):"";
+  document.getElementById("legend").innerHTML=`<span><span class="dot" style="background:var(--lime)"></span><b>${b}</b>bought</span><span><span class="dot" style="background:var(--peach)"></span><b>${nf}</b>not found</span><span><span class="dot" style="background:#fff"></span><b>${td}</b>to buy</span><span><b>${n("removed")}</b>removed</span>`;
+  document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===tab}">${l}<span>${n(k)}</span></button>`).join("");
+  const ql=q.trim().toLowerCase();
+  const shown=items.filter(p=>inTab(p,tab)&&(!ql||(p.name+" "+p.brand+" "+p.desc+" "+p.cat).toLowerCase().includes(ql)));
+  const keyOf=p=>group==="cat"?p.cat:p.brand;
+  const keys=group==="cat"?CATS.filter(c=>shown.some(p=>p.cat===c)):[...new Set(shown.map(keyOf))].sort((a,b)=>a.localeCompare(b));
+  const list=document.getElementById("list");
+  if(!shown.length){
+    const msg={todo:["All done","Nothing left to buy. Check the Not found tab."],notfound:["Nothing here yet","Products you couldn't find in stores show up here."],bought:["Nothing bought yet","Tap Bought on a product once you have it."],removed:["Nothing removed","Products you remove go here, so you can put them back."],all:["No products",""]}[tab];
+    list.innerHTML=ql?`<div class="empty"><b>No match</b>Nothing matches “${esc(q)}” in this tab.</div>`:`<div class="empty"><b>${msg[0]}</b>${msg[1]}</div>`;
+    return;
+  }
+  list.innerHTML=keys.map(k=>{const ps=shown.filter(p=>keyOf(p)===k).sort((a,b)=>a.name.localeCompare(b.name));
+    return `<section><h2>${esc(k)}<small>${ps.length}</small></h2>${view==="list"?`<div class="rows">${ps.map(row).join("")}</div>`:`<div class="grid">${ps.map(card).join("")}</div>`}</section>`}).join("")+
+    `<p class="note">Photos on a white background come from <a href="https://world.openbeautyfacts.org">Open Beauty Facts</a> (CC BY-SA). The others are cut from your screen recording. Tap any photo to replace it with your own. Products marked “name not confirmed” had labels that were hard to read.</p>`;
+}
+const ICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const IQ='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5M8.5 8.5l5 5M13.5 8.5l-5 5"/></svg>';
+function row(p){
+  const s=st(p.id),own=state[p.id]&&state[p.id].img,src=imgSrc(own||p.img);
+  const th=src?`<img src="${esc(src)}" alt="" loading="lazy">`:esc((p.brand||"?")[0]);
+  const tag=s==="bought"?`<span class="st" style="background:var(--lime)">Bought</span>`:s==="notfound"?`<span class="st" style="background:var(--peach)">Not found</span>`:"";
+  const bt=s==="removed"?`<button data-a="back">Put back</button>`:
+    `<button data-a="bought" aria-pressed="${s==="bought"}" aria-label="Bought: ${esc(p.name)}">${ICK}Bought</button><button data-a="notfound" aria-pressed="${s==="notfound"}" aria-label="Not found: ${esc(p.name)}">${IQ}Not found</button>`;
+  return `<div class="it s-${s||"todo"}" data-id="${esc(p.id)}"><button class="th" data-a="zoom" aria-label="See photo of ${esc(p.name)}">${th}</button><div class="tx"><p>${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${tag}</div><div class="bt">${bt}</div></div>`;
+}
+function card(p){
+  const s=st(p.id),own=state[p.id]&&state[p.id].img;
+  const src=imgSrc(own||p.img);
+  const tag=s==="bought"?`<span class="tag t-bought">Bought</span>`:s==="notfound"?`<span class="tag t-notfound">Not found</span>`:"";
+  const ph=src?`<img src="${esc(src)}" alt="${esc(p.brand+" "+p.name)}" loading="lazy">`:`<span class="none"><span><b>${esc((p.brand||"?")[0])}</b>Tap to add a photo</span></span>`;
+  const acts=s==="removed"?`<div class="acts one"><button data-a="back">Put back</button></div>`:
+    `<div class="acts"><button data-a="bought" aria-pressed="${s==="bought"}">Bought</button><button data-a="notfound" aria-pressed="${s==="notfound"}">Not found</button><button data-a="removed">Remove</button></div>`;
+  return `<article class="card s-${s||"todo"}" data-id="${esc(p.id)}">
+<button class="ph" data-a="photo" aria-label="Change photo of ${esc(p.name)}">${ph}${tag}<span class="cam">Photo</span></button>
+<div class="bd"><p class="br">${esc(p.brand)}</p><h3>${esc(p.name)}</h3>${p.unsure?`<p class="unsure">Name not confirmed</p>`:""}<p class="ds">${esc(p.desc)}</p><p class="seen">Seen on <b>${esc(p.seen)}</b></p></div>${acts}</article>`;
+}
+
+function save(id){
+  const rec=state[id]||{};
+  lsSet(LS_S,state);
+  if(db&&uid){db.doc("data/users/"+uid+"/"+id).set({s:rec.s||"",img:rec.img||"",at:Date.now()}).catch(()=>setSync("Couldn't save to your account. Saved on this device only."))}
+}
+function setStatus(id,s){
+  const prev=st(id);
+  state[id]=Object.assign({},state[id],{s});
+  save(id);render();
+  const p=all().find(x=>x.id===id);
+  const words={bought:"Bought",notfound:"Not found",removed:"Removed",["" ]:"Back to To buy"};
+  showToast(`${words[s]}: ${p?p.name:""}`,()=>{state[id]=Object.assign({},state[id],{s:prev});save(id);render()});
+}
+let tt=null;
+function showToast(m,undo){
+  const t=document.getElementById("toast");document.getElementById("tmsg").textContent=m;lastUndo=undo;t.hidden=false;
+  clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true;lastUndo=null},5000);
+}
+function setSync(m){document.getElementById("sync").textContent=m}
+
+document.getElementById("undo").addEventListener("click",()=>{if(lastUndo)lastUndo();lastUndo=null;document.getElementById("toast").hidden=true});
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(!b)return;tab=b.dataset.tab;render();window.scrollTo({top:0})});
+document.getElementById("q").addEventListener("input",e=>{q=e.target.value;render()});
+const gc=document.getElementById("g-cat"),gb=document.getElementById("g-brand");
+function setGroup(g){group=g;gc.setAttribute("aria-pressed",g==="cat");gb.setAttribute("aria-pressed",g==="brand");try{localStorage.setItem("pc-group",g)}catch(e){}render()}
+const vl=document.getElementById("v-list"),vc=document.getElementById("v-cards");
+function setView(v,keep){view=v;vl.setAttribute("aria-pressed",v==="list");vc.setAttribute("aria-pressed",v==="cards");document.body.classList.toggle("store",v==="list");if(keep)try{localStorage.setItem("pc-view",v)}catch(e){}render()}
+vl.addEventListener("click",()=>setView("list",1));vc.addEventListener("click",()=>setView("cards",1));
+gc.addEventListener("click",()=>setGroup("cat"));gb.addEventListener("click",()=>setGroup("brand"));
+try{const g=localStorage.getItem("pc-group");if(g==="brand"){group="brand";gc.setAttribute("aria-pressed","false");gb.setAttribute("aria-pressed","true")}}catch(e){}
+
+document.getElementById("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  const id=b.closest("[data-id]").dataset.id,a=b.dataset.a,s=st(id);
+  if(a==="photo"){photoFor=id;document.getElementById("file").click();return}
+  if(a==="zoom"){const p=all().find(x=>x.id===id),src=imgSrc((state[id]&&state[id].img)||p.img),z=document.getElementById("zoom"),zi=document.getElementById("z-img");
+    zi.hidden=!src;if(src){zi.src=src;zi.alt=p.brand+" "+p.name}
+    document.getElementById("z-br").textContent=p.brand;document.getElementById("z-nm").textContent=p.name;document.getElementById("z-ds").textContent=p.desc;
+    z.showModal?z.showModal():z.setAttribute("open","");return}
+  if(a==="back")return setStatus(id,"");
+  setStatus(id,s===a?"":a);
+});
+
+function shrink(file,w,h){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");c.width=w;c.height=h;const r=Math.max(w/im.width,h/im.height),dw=im.width*r,dh=im.height*r;c.getContext("2d").drawImage(im,(w-dw)/2,(h-dh)/2,dw,dh);URL.revokeObjectURL(im.src);c.toBlob(b=>b?res({blob:b,url:c.toDataURL("image/jpeg",.7)}):rej(),"image/jpeg",.82)};im.onerror=rej;im.src=URL.createObjectURL(file)})}
+async function storePhoto(file){
+  const s=await shrink(file,600,750);
+  if(assets){try{const r=await assets.upload(s.blob);return r.id}catch(e){}}
+  const small=await shrink(file,240,300);return small.url;
+}
+document.getElementById("file").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f||!photoFor)return;
+  const id=photoFor;photoFor=null;
+  try{const v=await storePhoto(f);
+    if(id.startsWith("c-")&&custom[id]){custom[id].img=v;saveCustom(id)}else{state[id]=Object.assign({},state[id],{img:v});save(id)}
+    render();showToast("Photo updated",null)}catch(err){showToast("Couldn't use that photo",null)}
+});
+
+const dlg=document.getElementById("dlg");
+document.getElementById("f-cat").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+document.getElementById("brands").innerHTML=[...new Set(base.map(p=>p.brand))].sort().map(b=>`<option value="${esc(b)}">`).join("");
+document.getElementById("addBtn").addEventListener("click",()=>{document.getElementById("addForm").reset();dlg.showModal?dlg.showModal():dlg.setAttribute("open","")});
+document.getElementById("f-cancel").addEventListener("click",()=>dlg.close());
+function saveCustom(id){lsSet(LS_C,custom);if(db&&uid){db.doc("data/users/"+uid+"/lists/custom/"+id).set(custom[id]).catch(()=>setSync("Couldn't save to your account. Saved on this device only."))}}
+document.getElementById("addForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v=k=>document.getElementById(k).value.trim();
+  if(!v("f-name")||!v("f-brand"))return;
+  const id="c-"+Date.now().toString(36);
+  const f=document.getElementById("f-photo").files[0];
+  let img="";if(f){try{img=await storePhoto(f)}catch(err){}}
+  custom[id]={brand:v("f-brand"),name:v("f-name"),cat:document.getElementById("f-cat").value,desc:v("f-desc"),img,at:Date.now()};
+  saveCustom(id);dlg.close();tab="todo";render();showToast("Added "+custom[id].name,null);
+});
+
+setView(view);
+setSync("Your ticks are saved on this phone and work offline.");
+
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+}
+</script>
+</body>
+</html>
